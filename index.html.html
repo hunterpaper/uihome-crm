@@ -1,0 +1,2233 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>UIHOME 고객관리 (소파/침대/카펫) - v1.6.1</title>
+  
+<style>
+  :root{
+    /* Classic desktop-style (similar to salon CRM tutorial vibe) */
+    --bg:#f2f4f7;
+    --panel:#ffffff;
+    --text:#1f2937;
+    --muted:#6b7280;
+    --line:#cfd8e3;
+    --accent:#2563eb;
+    --accent2:#1d4ed8;
+    --danger:#dc2626;
+    --warn:#d97706;
+
+    --radius:10px;
+    --radiusSm:8px;
+    --shadow:none;
+    --rowHover:#f6f8fb;
+    --chip:#eef2f7;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Apple SD Gothic Neo, Malgun Gothic, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap{max-width:1280px;margin:0 auto;padding:14px}
+  header{
+    display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    padding:12px;
+    background: linear-gradient(#ffffff, #f7f9fc);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom:12px;
+  }
+  .title{display:flex;gap:10px;align-items:center}
+  .logo{
+    width:36px;height:36px;border-radius:8px;
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    border:1px solid rgba(0,0,0,.06);
+    box-shadow:none;
+  }
+  h1{font-size:16px;margin:0}
+  .sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45;max-width:760px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+  button, input, select, textarea{
+    background:#fff;color:var(--text);
+    border:1px solid var(--line);
+    border-radius: var(--radiusSm);
+    padding:8px 10px;
+    font-size:13px;
+    outline:none;
+  }
+  input::placeholder, textarea::placeholder{color:#9aa3af}
+  button{cursor:pointer}
+  button.primary{
+    background: linear-gradient(#3b82f6, #2563eb);
+    border-color: #1d4ed8;
+    color:#fff;
+  }
+  button.ghost{
+    background: linear-gradient(#ffffff, #f3f6fb);
+  }
+  button.danger{
+    background: linear-gradient(#ffecec, #ffd9d9);
+    border-color: rgba(220,38,38,.35);
+    color: var(--danger);
+  }
+  button:active{transform:translateY(1px)}
+
+  .grid{display:grid;grid-template-columns: 1.25fr .75fr; gap:12px; align-items:start}
+  @media (max-width: 980px){ .grid{grid-template-columns:1fr} }
+
+  .card{
+    background: var(--panel);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+  .card .hd{
+    padding:10px 12px;
+    border-bottom:1px solid var(--line);
+    background: linear-gradient(#ffffff, #f7f9fc);
+    display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .card .bd{padding:12px}
+
+  .pill{
+    background: var(--chip);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:6px 10px;
+    font-size:12px;
+    color: var(--muted);
+  }
+  .pill b{color:var(--text)}
+  .row{display:grid;grid-template-columns: 1fr 1fr; gap:10px}
+  @media (max-width: 560px){ .row{grid-template-columns:1fr} }
+
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+  textarea{min-height:92px;resize:vertical}
+
+  .list{display:flex;flex-direction:column;gap:0}
+  .item{
+    display:flex;gap:10px;align-items:flex-start;justify-content:space-between;
+    padding:10px 10px;
+    border:1px solid var(--line);
+    border-radius:0;
+    background:#fff;
+    margin:-1px 0 0 0; /* make it feel like a grid */
+  }
+  .list .item:first-child{border-top-left-radius: var(--radius); border-top-right-radius: var(--radius)}
+  .list .item:last-child{border-bottom-left-radius: var(--radius); border-bottom-right-radius: var(--radius)}
+  .item:hover{background: var(--rowHover)}
+  .item .left{min-width:0}
+  .item .name{font-weight:800}
+  .item .meta{font-size:12px;color:var(--muted);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}
+  .chip{
+    font-size:12px;border:1px solid var(--line);background:var(--chip);
+    padding:4px 8px;border-radius:999px;color:var(--text)
+  }
+  .chip.accent{border-color:rgba(37,99,235,.25); background:rgba(37,99,235,.08); color:#1d4ed8}
+  .chip.blue{border-color:rgba(37,99,235,.25); background:rgba(37,99,235,.08); color:#1d4ed8}
+  .chip.red{border-color:rgba(220,38,38,.25); background:rgba(220,38,38,.08); color:var(--danger)}
+  .chip.gold{border-color:rgba(217,119,6,.25); background:rgba(217,119,6,.08); color:var(--warn)}
+  .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+  .muted{color:var(--muted)}
+  .divider{height:1px;background:var(--line);margin:12px 0}
+  .thumbs{display:flex;gap:10px;flex-wrap:wrap}
+  .thumb{width:88px;height:88px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+
+  dialog{width:min(980px, 96vw); border:none; border-radius:14px; padding:0; background:transparent}
+  dialog::backdrop{background:rgba(17,24,39,.35)}
+  .modal{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+  .modal .hd{
+    padding:10px 12px;
+    border-bottom:1px solid var(--line);
+    background: linear-gradient(#ffffff, #f7f9fc);
+    display:flex;justify-content:space-between;align-items:center;gap:10px
+  }
+  .modal .bd{padding:12px}
+  .modal .ft{padding:12px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+  .small{font-size:12px;color:var(--muted);line-height:1.45}
+  .warn{color:var(--warn)}
+  .smsBox{
+    padding:10px;border-radius:10px;border:1px dashed rgba(37,99,235,.35);
+    background:rgba(37,99,235,.06)
+  }
+  .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+  .moneyGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media (max-width: 560px){ .moneyGrid{grid-template-columns:1fr} }
+  .dtGrid{display:grid;grid-template-columns: 1.4fr .9fr .9fr; gap:10px}
+  @media (max-width: 560px){ .dtGrid{grid-template-columns:1fr} }
+  .kpiRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+  /* Service area: horizontal chips-like */
+  .svcBox{border:1px solid var(--line);border-radius:10px;padding:10px;background:#f8fafc}
+  .svcItems{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .svcItem{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;flex:0 0 auto}
+  .svcItem input{width:16px;height:16px}
+  .svcItem:hover{background:var(--rowHover)}
+
+  .importBox{border:1px solid var(--line);border-radius:10px;padding:10px;background:#f8fafc}
+  .importSteps{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.5}
+  .kbd{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 8px;font-size:12px}
+  .preview{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+  table{border-collapse:collapse;width:100%}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;font-size:12px;vertical-align:top}
+  th{position:sticky;top:0;background:#f3f6fb;text-align:left}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>UIHOME 고객관리 v1.6.1</h1>
+        <div class="sub">
+          ✅ 서비스 선택을 <b>이전 버전 방식(소파/침대/카펫/기타)</b>으로 되돌림(복수 선택 가능)<br/>
+          ✅ 추가비용/추가내용 · ✅ 총매출 = <b>(총비용 + 추가비용)</b> · ✅ 중복(전화번호+예약일시) 자동 병합/업데이트 · 예약일시는 <b>년월일+오전/오후+시</b>(분 00 고정)
+        </div>
+      </div>
+    </div>
+    <div class="bar">
+      <input id="q" placeholder="검색: 이름/전화/주소/내용/서비스" />
+      <select id="filterService">
+        <option value="">서비스(전체)</option>
+        <option value="SOFA">소파청소</option>
+        <option value="BED">침대청소</option>
+        <option value="CARPET">카펫/러그청소</option>
+        <option value="ETC">기타</option>
+      </select>
+      <select id="sortBy">
+        <option value="dateAsc">예약일 ↑</option>
+        <option value="dateDesc">예약일 ↓</option>
+        <option value="createdDesc">최근 생성</option>
+      </select>
+      <button class="ghost" id="btnImport">대량 등록(엑셀/CSV)</button>
+      <button class="ghost" id="btnSync">구글시트 동기화</button>
+      <button class="ghost" id="btnSyncSettings">동기화 설정</button>
+      <button class="primary" id="btnNew">+ 새 예약 추가</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <div class="hd">
+        <div class="kpiRow">
+          <b>예약 목록</b>
+          <span class="pill">총 <b id="kTotal">0</b>건</span>
+          <span class="pill">이번달 <b id="kMonth">0</b>건</span>
+          <span class="pill">오늘 <b id="kToday">0</b>건</span>
+          <span class="pill">총매출 <b id="kRevenue">0</b>원</span>
+        </div>
+        <div class="actions">
+          <button class="ghost" id="btnCSV">CSV 내보내기</button>
+          <button class="ghost" id="btnBackup">백업(JSON)</button>
+          <button class="ghost" id="btnRestore">복원(JSON)</button>
+        </div>
+      </div>
+      <div class="bd">
+        <div id="list" class="list"></div>
+        <div id="empty" class="muted" style="display:none;padding:10px 2px">
+          아직 데이터가 없어. 오른쪽 위의 <b>“새 예약 추가”</b>부터 시작하면 돼.
+        </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="hd">
+        <b>선택한 예약</b>
+        <span class="small">상세/사진/캘린더</span>
+      </div>
+      <div class="bd" id="detail">
+        <div class="muted">왼쪽 목록에서 예약을 선택해줘.</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Editor -->
+<dialog id="dlg">
+  <div class="modal">
+    <div class="hd">
+      <div>
+        <b id="dlgTitle">새 예약</b>
+        <div class="small">고객/예약/결제/추가비용 정보를 입력하고 저장해줘.</div>
+      </div>
+      <button class="ghost" id="btnClose">닫기</button>
+    </div>
+    <div class="bd">
+      <div class="row">
+        <div>
+          <label>서비스 (이전 버전 방식 · 복수 선택 가능)</label>
+          <div class="svcBox">
+            <div class="svcQuick">
+              <button class="ghost" type="button" id="svcClear">전체 해제</button>
+              <button class="ghost" type="button" id="svcCommon">자주 쓰는 조합(소파+침대)</button>
+            </div>
+            <div class="svcItems" id="svcItems"></div>
+            <div class="small" style="margin-top:8px">
+              ※ “세부 항목(소파 1/2/3인…)”은 다음 버전에서 옵션으로 다시 켤 수도 있어.
+            </div>
+          </div>
+
+          
+          <div class="row">
+            <div>
+              <label>루트(유입)</label>
+              <input id="fRoute" placeholder="예: 네이버플레이스 / 인스타 / 소개 / 재방문" />
+            </div>
+            <div>
+              <label>주소</label>
+              <input id="fAddress" placeholder="시/구/동 + 상세" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>이름</label>
+              <input id="fName" placeholder="고객명" required />
+            </div>
+            <div>
+              <label>전화번호</label>
+              <input id="fPhone" placeholder="010-0000-0000" />
+            </div>
+          </div>
+<label>예약일시 (년월일 + 오전/오후 + 시)</label>
+          <div class="dtGrid">
+            <input id="fDate" type="date" />
+            <select id="fAmPm">
+              <option value="AM">오전</option>
+              <option value="PM">오후</option>
+            </select>
+            <select id="fHour"></select>
+          </div>
+          <div class="small" style="margin-top:6px">분은 <span class="mono">00</span>으로 고정</div>
+
+          
+          <div class="row">
+            <div>
+              <label>예상시간(시간)</label>
+              <input id="fHours" type="number" min="0" step="0.5" placeholder="예: 2" />
+            </div>
+            <div>
+              <label>청소 이유</label>
+              <input id="fReason" placeholder="예: 반려동물/알레르기/이사/오염" />
+            </div>
+          </div>
+<div class="divider"></div>
+
+          <b style="font-size:13px">결제 정보</b>
+          <div class="moneyGrid">
+            <div>
+              <label>예약금(원)</label>
+              <input id="fDeposit" type="number" min="0" step="1000" placeholder="예: 30000" />
+            </div>
+            <div>
+              <label>잔금(원)</label>
+              <input id="fBalance" type="number" min="0" step="1000" placeholder="예: 70000" />
+            </div>
+            <div>
+              <label>총비용(원)</label>
+              <input id="fTotalCost" type="number" min="0" step="1000" placeholder="예: 100000" />
+            </div>
+          </div>
+          <div class="actions" style="margin-top:10px;justify-content:flex-start">
+            <button class="ghost" id="btnAutoBalance" type="button">잔금 자동 계산 (총비용-예약금)</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <b style="font-size:13px">추가비용</b>
+          <div class="row">
+            <div>
+              <label>추가비용(원)</label>
+              <input id="fExtraCost" type="number" min="0" step="1000" placeholder="예: 20000" />
+            </div>
+            <div>
+              <label>총매출(자동) = 총비용 + 추가비용</label>
+              <input id="fRevenue" type="text" disabled />
+            </div>
+          </div>
+          <label>추가내용</label>
+          <input id="fExtraNote" placeholder="예: 오염 추가/현장 추가 작업/추가 러그 1장 등" />
+          <div class="small">총매출은 자동 계산돼. (총비용/추가비용 변경 시 자동 반영)</div>
+        </div>
+
+        <div>
+          <label>내용(메모)</label>
+          <textarea id="fNote" placeholder="상담 내용, 오염 부위, 요청사항, 주차/출입, 결제 메모 등"></textarea>
+
+          <div class="divider"></div>
+
+          <label>청소 전 사진(여러 장 가능)</label>
+          <input id="fBefore" type="file" accept="image/*" multiple />
+
+          <label>청소 후 사진(여러 장 가능)</label>
+          <input id="fAfter" type="file" accept="image/*" multiple />
+
+          <div class="divider"></div>
+
+          <div class="smsBox">
+            <b>📩 문자 발송 기능(추후 확장 자리)</b>
+            <div class="small">
+              v2에서 “문자 보내기” 버튼 + 템플릿(예약확정/전날 알림/완료 안내)을 붙이는 구조로 확장 가능해.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="small warn" style="margin-top:10px">
+        ※ 사진/데이터는 이 브라우저(이 PC/폰)에 저장돼. 기기 간 공유하려면 “백업(JSON)→복원(JSON)”을 써줘.
+      </div>
+    </div>
+    <div class="ft">
+      <button class="danger" id="btnDelete" style="display:none">삭제</button>
+      <button class="ghost" id="btnCancel">취소</button>
+      <button class="primary" id="btnSave">저장</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Import -->
+<dialog id="dlgImport">
+  <div class="modal">
+    <div class="hd">
+      <div>
+        <b>대량 등록 (엑셀/CSV)</b>
+        <div class="small">중복 키: <b>전화번호 + 예약일시(ISO)</b> → 자동 병합/업데이트</div>
+      </div>
+      <button class="ghost" id="btnImportClose">닫기</button>
+    </div>
+    <div class="bd">
+      <div class="importBox">
+        <b>추천: Excel → CSV UTF-8로 저장 후 업로드</b>
+        <ol class="importSteps">
+          <li>엑셀에서 헤더(첫 줄)로 컬럼명 만들고 데이터 입력</li>
+          <li><span class="kbd">파일</span> → <span class="kbd">다른 이름으로 저장</span> → <b>CSV UTF-8(쉼표로 분리)</b></li>
+          <li>여기서 파일 선택 후 미리보기 확인 → <b>가져오기</b></li>
+        </ol>
+        <div class="small" style="margin-top:10px">
+        <b>주의:</b> PC에서 HTML을 더블클릭(file://)으로 열면 브라우저 보안(CORS) 때문에 PUSH 응답을 못 읽을 수 있어.
+        그럴 땐 <span class="mono">http://localhost</span>로 열면 가장 안정적이야(파이썬 http.server 등).
+        </div>
+
+      <div class="small" style="margin-top:10px">
+          엑셀(xlsx)은 오프라인이면 파서 로드가 실패할 수 있어. 그땐 CSV로 해줘.
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="row">
+        <div>
+          <label>파일 선택 (.csv / .xlsx)</label>
+          <input id="fileImport" type="file" accept=".csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" />
+          <div class="small" style="margin-top:6px">
+            서비스 복수: <span class="mono">소파청소|침대청소</span><br/>
+            예약일시: <span class="mono">2025-12-17 오후 2시</span> 또는 <span class="mono">2025-12-17 14:00</span>
+          </div>
+        </div>
+        <div>
+          <label>총매출 규칙</label>
+          <div class="small">
+            <b>총매출 = 총비용 + 추가비용</b> (화면에서 자동 계산)<br/>
+            CSV에 “총매출” 컬럼이 있어도 무시하고 재계산해.
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label>미리보기(상위 20행)</label>
+        <div class="preview">
+          <table>
+            <thead><tr id="prevHead"></tr></thead>
+            <tbody id="prevBody"></tbody>
+          </table>
+        </div>
+        <div class="small" id="importStatus" style="margin-top:8px">파일을 선택하면 미리보기가 뜬다.</div>
+      </div>
+    </div>
+    <div class="ft">
+      <button class="ghost" id="btnDownloadTemplate">템플릿 다운로드(CSV)</button>
+      <button class="ghost" id="btnClearPreview">초기화</button>
+      <button class="primary" id="btnDoImport" disabled>가져오기</button>
+    </div>
+  </div>
+</dialog>
+
+
+<!-- Sync Settings -->
+<dialog id="dlgSync">
+  <div class="modal">
+    <div class="hd">
+      <div>
+        <b>구글시트 동기화 설정</b>
+        <div class="small">PC/폰을 같은 데이터로 쓰려면 Google Apps Script(Web App) + Google Sheets를 “공용 DB”로 사용해.</div>
+      </div>
+      <button class="ghost" id="btnSyncClose">닫기</button>
+    </div>
+    <div class="bd">
+      <div class="importBox" style="margin-bottom:12px">
+        <b>1) Google Apps Script(Web App) URL</b>
+        <div class="small">예: <span class="mono">https://script.google.com/macros/s/....../exec</span></div>
+        <input id="syncUrl" placeholder="Web App URL을 붙여넣기" style="width:100%;margin-top:8px" />
+        <div class="small" style="margin-top:8px">
+          ✅ 배포 권한: <b>Anyone(익명 포함)</b> 또는 <b>Anyone with the link</b><br/>
+          ✅ 이 페이지(HTML)는 어디에 있어도 됨(PC/폰 브라우저).<br/>
+          ✅ 사진까지 연동: 저장/동기화 시 사진을 Google Drive 폴더(UIHOME_CRM_PHOTOS)에 업로드하고, 시트에는 링크+fileId를 저장해 PC/폰에서 똑같이 보여.
+        <br/>✅ 처음 1회: Apps Script에서 <b>setupOnce()</b>를 실행(▶)해서 Drive 권한을 허용해줘.
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>자동 동기화</label>
+          <select id="syncAuto">
+            <option value="on">켜기(저장 시 자동 PUSH)</option>
+            <option value="off">끄기(수동)</option>
+          </select>
+        </div>
+        <div>
+          <label>충돌 처리</label>
+          <select id="syncConflict">
+            <option value="newer">최신 수정(updatedAt) 우선</option>
+            <option value="remote">항상 시트(원격) 우선</option>
+            <option value="local">항상 내 브라우저(로컬) 우선</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="small">
+        <b>2) 시트 준비(처음 1회)</b><br/>
+        아래 “Apps Script 코드”를 그대로 붙여넣고, 새 스프레드시트에 연결한 다음 Web App으로 배포해.<br/>
+        (이 창 아래 버튼으로 템플릿 코드를 내려받을 수 있어.)
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="row">
+        <div>
+          <label>상태</label>
+          <div class="small" id="syncStatus">설정 전</div>
+        </div>
+        <div class="actions" style="justify-content:flex-start;align-items:flex-end">
+          <button class="ghost" id="btnSyncTest" type="button">연결 테스트</button>
+          <button class="ghost" id="btnSyncPull" type="button">PULL(시트→이 기기)</button>
+          <button class="primary" id="btnSyncPush" type="button">PUSH(이 기기→시트)</button>
+        </div>
+      </div>
+
+      <div class="small warn" style="margin-top:10px">
+        ※ 같은 예약을 PC/폰에서 동시에 수정했다면, 충돌 정책(위 설정)에 따라 자동 처리돼.
+      </div>
+    </div>
+    <div class="ft">
+      <button class="ghost" id="btnDownloadGAS">Apps Script 코드 다운로드</button>
+      <button class="primary" id="btnSyncSave">설정 저장</button>
+    </div>
+  </div>
+</dialog>
+
+<input id="fileRestore" type="file" accept="application/json" style="display:none" />
+
+<script>
+// ===== Google Apps Script (Web App) template (downloadable) =====
+// ===== Google Apps Script (Web App) template (downloadable) =====
+// ===== Google Apps Script (Web App) template (downloadable) =====
+const GAS_TEMPLATE = `/**
+ * UIHOME CRM Sync - Google Apps Script (Web App) + Google Drive Photos (v1.9.2)
+ *
+ * ✅ 중요:
+ * - doGet/doPost는 "편집기 실행(▶)"으로 테스트하면 e가 undefined라 에러가 날 수 있어.
+ *   테스트는 반드시 Web App URL로:
+ *   - .../exec?action=ping
+ *
+ * 설치 순서
+ * 1) 새 Google Sheets 생성
+ * 2) Extensions > Apps Script
+ * 3) 이 코드 붙여넣기
+ * 4) setupOnce() 실행(▶) → 권한 허용(Drive 포함)  ✅ 딱 1회
+ * 5) Deploy > New deployment > Web app
+ *    - Execute as: Me
+ *    - Who has access: Anyone
+ * 6) Web App URL을 HTML의 "동기화 설정"에 붙여넣기
+ *
+ * 사진:
+ * - HTML에서 beforeDataUrl / afterDataUrl(브라우저에서 선택한 사진)을 전송하면
+ * - Apps Script가 Google Drive 폴더(UIHOME_CRM_PHOTOS)에 업로드하고
+ * - 시트에는 beforeUrl/afterUrl 링크 + fileId를 저장해 PC/폰에서 동일하게 보이게 함
+ */
+const SHEET_NAME = 'Records';
+const PHOTO_FOLDER_NAME = 'UIHOME_CRM_PHOTOS';
+
+function _getSheet_(){
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if(!sh){
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(_headers_());
+  }else{
+    _ensureHeaders_(sh);
+  }
+  return sh;
+}
+
+function _headers_(){
+  return [
+    'id','services','route','name','phone','address','startISO','hours',
+    'deposit','balance','totalCost','extraCost','extraNote','reason','note',
+    'beforeUrl','afterUrl','beforeFileId','afterFileId',
+    'createdAt','updatedAt'
+  ];
+}
+
+function _ensureHeaders_(sh){
+  const range = sh.getRange(1,1,1, Math.max(1, sh.getLastColumn()));
+  const row = range.getValues()[0];
+  const have = {};
+  row.forEach(v=>{ if(String(v||'').trim()) have[String(v).trim()] = true; });
+
+  const need = _headers_();
+  let changed = false;
+  need.forEach((h, i)=>{
+    if(!have[h]){
+      // append missing header at end (keep existing columns intact)
+      sh.getRange(1, sh.getLastColumn()+1).setValue(h);
+      changed = true;
+    }
+  });
+  if(changed){
+    // Optional: normalize to make sure first row has all headers visible
+  }
+}
+
+function _getPhotoFolder_(){
+  const folders = DriveApp.getFoldersByName(PHOTO_FOLDER_NAME);
+  if(folders.hasNext()) return folders.next();
+  return DriveApp.createFolder(PHOTO_FOLDER_NAME);
+}
+
+/** ✅ 처음 1회 실행해서 권한 승인(Drive 포함) */
+function setupOnce(){
+  _getSheet_();
+  _getPhotoFolder_();
+}
+
+function doGet(e){
+  // guard for manual editor runs
+  e = e || { parameter: {} };
+  e.parameter = e.parameter || {};
+  const action = (e.parameter.action || '').toLowerCase();
+
+  if(action === 'ping'){
+    return _json_({ ok:true, ts: Date.now(), sheet: SpreadsheetApp.getActiveSpreadsheet().getId() });
+  }
+  if(action === 'pull'){
+    const since = Number(e.parameter.since || 0);
+    return _json_(_pull_(since));
+  }
+  return _json_({ ok:false, error:'unknown action', actions:['ping','pull'] });
+}
+
+function doPost(e){
+  // guard
+  e = e || {};
+  const raw = (e.postData && e.postData.contents) ? e.postData.contents : '';
+  let body = {};
+  try{ body = raw ? JSON.parse(raw) : {}; }catch(err){ return _json_({ok:false, error:'invalid json'}); }
+
+  const action = (body.action || '').toLowerCase();
+  if(action === 'push'){
+    const records = Array.isArray(body.records) ? body.records : [];
+    return _json_(_push_(records));
+  }
+  if(action === 'ping'){
+    return _json_({ ok:true, ts: Date.now() });
+  }
+  return _json_({ ok:false, error:'unknown action', actions:['ping','push'] });
+}
+
+function _pull_(since){
+  const sh = _getSheet_();
+  const values = sh.getDataRange().getValues();
+  if(values.length < 2) return { ok:true, records:[], count:0 };
+
+  const headers = values[0];
+  const idx = {};
+  headers.forEach((h,i)=>idx[h]=i);
+
+  const out = [];
+  for(let r=1; r<values.length; r++){
+    const row = values[r];
+    const updatedAt = Number(row[idx.updatedAt] || 0);
+    if(since && updatedAt && updatedAt <= since) continue;
+
+    out.push({
+      id: String(row[idx.id] || ''),
+      services: String(row[idx.services] || '').split('|').filter(Boolean),
+      route: row[idx.route] || '',
+      name: row[idx.name] || '',
+      phone: row[idx.phone] || '',
+      address: row[idx.address] || '',
+      startISO: row[idx.startISO] || '',
+      hours: row[idx.hours] === '' ? null : Number(row[idx.hours]),
+      deposit: row[idx.deposit] === '' ? null : Number(row[idx.deposit]),
+      balance: row[idx.balance] === '' ? null : Number(row[idx.balance]),
+      totalCost: row[idx.totalCost] === '' ? null : Number(row[idx.totalCost]),
+      extraCost: row[idx.extraCost] === '' ? null : Number(row[idx.extraCost]),
+      extraNote: row[idx.extraNote] || '',
+      reason: row[idx.reason] || '',
+      note: row[idx.note] || '',
+      beforeUrl: row[idx.beforeUrl] || '',
+      afterUrl: row[idx.afterUrl] || '',
+      beforeFileId: row[idx.beforeFileId] || '',
+      afterFileId: row[idx.afterFileId] || '',
+      createdAt: Number(row[idx.createdAt] || 0),
+      updatedAt: Number(row[idx.updatedAt] || 0)
+    });
+  }
+  return { ok:true, records: out, count: out.length };
+}
+
+function _dataUrlToBlob_(dataUrl, filenameBase){
+  const match = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
+  if(!match) return null;
+  const mime = match[1];
+  const b64 = match[2];
+  const bytes = Utilities.base64Decode(b64);
+  const ext = (mime === 'image/png') ? 'png' :
+              (mime === 'image/webp') ? 'webp' :
+              (mime === 'image/gif') ? 'gif' : 'jpg';
+  return Utilities.newBlob(bytes, mime, filenameBase + '.' + ext);
+}
+
+function _makePublicLink_(file){
+  try{ file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); }catch(_){}
+  return file.getUrl();
+}
+
+function _push_(records){
+  const sh = _getSheet_();
+  const folder = _getPhotoFolder_();
+
+  const values = sh.getDataRange().getValues();
+  const headers = values[0];
+  const idx = {};
+  headers.forEach((h,i)=>idx[h]=i);
+
+  const map = {};
+  for(let r=1; r<values.length; r++){
+    const id = String(values[r][idx.id] || '');
+    if(id) map[id] = r+1;
+  }
+
+  let inserted = 0, updated = 0, skipped = 0, photoUploaded = 0;
+  const now = Date.now();
+
+  records.forEach(rec=>{
+    const id = String(rec.id || '').trim();
+    if(!id){ skipped++; return; }
+
+    let beforeUrl = rec.beforeUrl || '';
+    let afterUrl = rec.afterUrl || '';
+    let beforeFileId = rec.beforeFileId || '';
+    let afterFileId = rec.afterFileId || '';
+
+    const safeBase = id.replace(/[^a-zA-Z0-9_-]/g,'_');
+
+    if(rec.beforeDataUrl && !beforeFileId){
+      const blob = _dataUrlToBlob_(rec.beforeDataUrl, safeBase + '_before');
+      if(blob){
+        const file = folder.createFile(blob);
+        beforeFileId = file.getId();
+        beforeUrl = _makePublicLink_(file);
+        photoUploaded++;
+      }
+    }
+    if(rec.afterDataUrl && !afterFileId){
+      const blob = _dataUrlToBlob_(rec.afterDataUrl, safeBase + '_after');
+      if(blob){
+        const file = folder.createFile(blob);
+        afterFileId = file.getId();
+        afterUrl = _makePublicLink_(file);
+        photoUploaded++;
+      }
+    }
+
+    // Build row by headers order (robust even if columns appended)
+    const rowObj = {
+      id,
+      services: (Array.isArray(rec.services) ? rec.services : []).join('|'),
+      route: rec.route || '',
+      name: rec.name || '',
+      phone: rec.phone || '',
+      address: rec.address || '',
+      startISO: rec.startISO || '',
+      hours: (rec.hours === null || rec.hours === undefined) ? '' : rec.hours,
+      deposit: (rec.deposit === null || rec.deposit === undefined) ? '' : rec.deposit,
+      balance: (rec.balance === null || rec.balance === undefined) ? '' : rec.balance,
+      totalCost: (rec.totalCost === null || rec.totalCost === undefined) ? '' : rec.totalCost,
+      extraCost: (rec.extraCost === null || rec.extraCost === undefined) ? '' : rec.extraCost,
+      extraNote: rec.extraNote || '',
+      reason: rec.reason || '',
+      note: rec.note || '',
+      beforeUrl: beforeUrl || '',
+      afterUrl: afterUrl || '',
+      beforeFileId: beforeFileId || '',
+      afterFileId: afterFileId || '',
+      createdAt: rec.createdAt || now,
+      updatedAt: rec.updatedAt || now
+    };
+
+    const row = headers.map(h => (rowObj[h] !== undefined ? rowObj[h] : ''));
+    // If header row is shorter than required (shouldn't after ensureHeaders), append missing values
+    if(row.length < _headers_().length){
+      // no-op; ensureHeaders should avoid this
+    }
+
+    if(map[id]){
+      const rowIndex = map[id];
+      const existingUpdated = Number(sh.getRange(rowIndex, idx.updatedAt+1).getValue() || 0);
+      const incomingUpdated = Number(rec.updatedAt || 0);
+      if(incomingUpdated >= existingUpdated){
+        sh.getRange(rowIndex, 1, 1, row.length).setValues([row]);
+        updated++;
+      }else{
+        skipped++;
+      }
+    }else{
+      sh.appendRow(row);
+      inserted++;
+    }
+  });
+
+  return { ok:true, inserted, updated, skipped, photoUploaded, total: records.length };
+}
+
+function _json_(obj){
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+`;
+
+/* ===== IndexedDB ===== */
+const DB_NAME = "uichome_crm_v1";
+const DB_VER  = 1;
+let db;
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = ()=>{
+      const d = req.result;
+      if(!d.objectStoreNames.contains("records")){
+        const s = d.createObjectStore("records", { keyPath:"id" });
+        s.createIndex("startISO", "startISO");
+        s.createIndex("createdAt", "createdAt");
+        s.createIndex("service", "service");
+      }
+      if(!d.objectStoreNames.contains("images")){
+        const s = d.createObjectStore("images", { keyPath:"imgId" });
+        s.createIndex("recId", "recId");
+      }
+    };
+    req.onsuccess = ()=>{ db = req.result; resolve(db); };
+    req.onerror = ()=>reject(req.error);
+  });
+}
+function tx(storeNames, mode="readonly"){ return db.transaction(storeNames, mode); }
+function uid(){ return crypto.randomUUID ? crypto.randomUUID() : (Date.now()+"-"+Math.random().toString(16).slice(2)); }
+
+async function putRecord(rec){
+  return new Promise((resolve,reject)=>{
+    const t = tx(["records"], "readwrite");
+    t.objectStore("records").put(rec);
+    t.oncomplete = ()=>resolve(true);
+    t.onerror = ()=>reject(t.error);
+  });
+}
+async function deleteRecord(recId){
+  await new Promise((resolve,reject)=>{
+    const t = tx(["records"], "readwrite");
+    t.objectStore("records").delete(recId);
+    t.oncomplete=()=>resolve(true);
+    t.onerror=()=>reject(t.error);
+  });
+  const imgs = await getImagesByRecId(recId);
+  for(const img of imgs){ await deleteImage(img.imgId); }
+}
+async function getAllRecords(){
+  return new Promise((resolve,reject)=>{
+    const t = tx(["records"], "readonly");
+    const req = t.objectStore("records").getAll();
+    req.onsuccess = ()=>resolve(req.result||[]);
+    req.onerror = ()=>reject(req.error);
+  });
+}
+async function getRecord(id){
+  return new Promise((resolve,reject)=>{
+    const t = tx(["records"], "readonly");
+    const req = t.objectStore("records").get(id);
+    req.onsuccess = ()=>resolve(req.result||null);
+    req.onerror = ()=>reject(req.error);
+  });
+}
+async function putImage(img){
+  return new Promise((resolve,reject)=>{
+    const t = tx(["images"], "readwrite");
+    t.objectStore("images").put(img);
+    t.oncomplete=()=>resolve(true);
+    t.onerror=()=>reject(t.error);
+  });
+}
+async function deleteImage(imgId){
+  return new Promise((resolve,reject)=>{
+    const t = tx(["images"], "readwrite");
+    t.objectStore("images").delete(imgId);
+    t.oncomplete=()=>resolve(true);
+    t.onerror=()=>reject(t.error);
+  });
+}
+async function getImagesByRecId(recId){
+  return new Promise((resolve,reject)=>{
+    const t = tx(["images"], "readonly");
+    const store = t.objectStore("images");
+    const idx = store.index("recId");
+    const req = idx.getAll(recId);
+    req.onsuccess=()=>resolve(req.result||[]);
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+/* ===== Services (coarse, multi) ===== */
+const SERVICES = [
+  { key:"SOFA", label:"소파청소", chip:"accent" },
+  { key:"BED", label:"침대청소", chip:"blue" },
+  { key:"CARPET", label:"카펫/러그청소", chip:"gold" },
+  { key:"ETC", label:"기타", chip:"" }
+];
+const KEY2LABEL = new Map(SERVICES.map(s=>[s.key, s.label]));
+const LABEL2KEY = new Map(SERVICES.map(s=>[s.label, s.key]));
+
+function normalizeServices(rec){
+  // Accept:
+  // - rec.services: array (keys or labels)
+  // - rec.service: legacy single string
+  const arr = [];
+  const push = (v)=>{
+    if(!v) return;
+    const s = String(v).trim();
+    if(!s) return;
+    if(KEY2LABEL.has(s)) arr.push(s);
+    else if(LABEL2KEY.has(s)) arr.push(LABEL2KEY.get(s));
+    else{
+      // older values like "소파" "침대" "카펫" "기타"
+      if(s.includes("소파")) arr.push("SOFA");
+      else if(s.includes("침대")) arr.push("BED");
+      else if(s.includes("카펫") || s.includes("러그")) arr.push("CARPET");
+      else if(s.includes("기타")) arr.push("ETC");
+    }
+  };
+
+  if(Array.isArray(rec.services)) rec.services.forEach(push);
+  else if(rec.service) push(rec.service);
+
+  // de-dupe
+  return [...new Set(arr)];
+}
+function servicesLabel(rec){
+  const keys = normalizeServices(rec);
+  return keys.length ? keys.map(k=>KEY2LABEL.get(k)||k).join(" · ") : "—";
+}
+function recordMatchesGroup(rec, groupKey){
+  if(!groupKey) return true;
+  const keys = normalizeServices(rec);
+  return keys.includes(groupKey);
+}
+function chipClassForKey(k){
+  return SERVICES.find(s=>s.key===k)?.chip || "";
+}
+
+/* ===== Helpers / State ===== */
+const $ = (id)=>document.getElementById(id);
+let state = { records: [], selectedId: null };
+
+function pad2(n){ return String(n).padStart(2,"0"); }
+function fmtDateTime(iso){
+  if(!iso) return "—";
+  const d = new Date(iso);
+  if(isNaN(d)) return "—";
+  return d.toLocaleString("ko-KR", { year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+}
+function isSameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+function monthKey(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}`; }
+function escapeHTML(s){ return String(s||"").replace(/[&<>"']/g, (m)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m])); }
+function normalizePhone(p){ return String(p||"").replace(/\s/g,"").replace(/-/g,"").trim(); }
+function safeFile(s){ return String(s||"").replace(/[\\/:*?"<>|]/g,"_").slice(0,40) || "no_name"; }
+
+function parseMoneyInput(v){
+  if(v===null || v===undefined) return null;
+  const s = String(v).trim();
+  if(!s) return null;
+  const n = Number(String(s).replace(/,/g,""));
+  return isFinite(n) ? n : null;
+}
+function fmtMoney(n){
+  const v = Number(n);
+  if(!isFinite(v) || v===0) return "—";
+  return v.toLocaleString("ko-KR") + "원";
+}
+function revenueOf(rec){
+  const total = Number(rec.totalCost || 0);
+  const extra = Number(rec.extraCost || 0);
+  const sum = (isFinite(total)?total:0) + (isFinite(extra)?extra:0);
+  return sum;
+}
+function downloadText(filename, text, mime){
+  const blob = new Blob([text], {type: mime || "text/plain;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 3000);
+}
+
+/* ===== Filters / KPI / List ===== */
+function applyFilters(records){
+  const q = $("q").value.trim().toLowerCase();
+  const fg = $("filterService").value;
+  let out = records.slice();
+  if(fg) out = out.filter(r => recordMatchesGroup(r, fg));
+  if(q){
+    out = out.filter(r=>{
+      const svcs = servicesLabel(r);
+      const hay = [r.route,r.name,r.phone,r.address,svcs,r.reason,r.note,r.extraNote].filter(Boolean).join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  const sortBy = $("sortBy").value;
+  out.sort((a,b)=>{
+    if(sortBy==="dateAsc") return (a.startISO||"").localeCompare(b.startISO||"");
+    if(sortBy==="dateDesc") return (b.startISO||"").localeCompare(a.startISO||"");
+    return (b.createdAt||0) - (a.createdAt||0);
+  });
+  return out;
+}
+function renderKPIs(all){
+  $("kTotal").textContent = all.length;
+  const now = new Date();
+  const mk = monthKey(now);
+  $("kMonth").textContent = all.filter(r=>r.startISO && monthKey(new Date(r.startISO))===mk).length;
+  $("kToday").textContent = all.filter(r=>r.startISO && isSameDay(new Date(r.startISO), now)).length;
+  const revenue = all.reduce((acc,r)=>acc + revenueOf(r), 0);
+  $("kRevenue").textContent = revenue.toLocaleString("ko-KR");
+}
+function renderList(){
+  const filtered = applyFilters(state.records);
+  const list = $("list");
+  list.innerHTML = "";
+  $("empty").style.display = filtered.length ? "none" : "block";
+
+  for(const r of filtered){
+    const el = document.createElement("div");
+    el.className = "item";
+    const svcs = normalizeServices(r);
+    const svcChips = svcs.length
+      ? svcs.map(k=>`<span class="chip ${chipClassForKey(k)}">${escapeHTML(KEY2LABEL.get(k)||k)}</span>`).join("")
+      : `<span class="chip">—</span>`;
+
+    const rev = revenueOf(r);
+    const revChip = rev ? `<span class="chip gold">매출 ${escapeHTML(fmtMoney(rev))}</span>` : ``;
+
+    el.innerHTML = `
+      <div class="left">
+        <div class="name">${escapeHTML(r.name || "(이름 없음)")}</div>
+        <div class="meta">
+          ${svcChips}
+          <span class="chip blue">${escapeHTML(fmtDateTime(r.startISO))}</span>
+          ${revChip}
+          ${r.phone ? `<span class="chip">${escapeHTML(r.phone)}</span>` : ``}
+          ${r.route ? `<span class="chip">${escapeHTML(r.route)}</span>` : ``}
+        </div>
+        <div class="meta" style="margin-top:6px">
+          <span class="muted">${escapeHTML((r.address||"").slice(0,46))}${(r.address||"").length>46?"…":""}</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="ghost" data-open="${r.id}">보기</button>
+        <button class="ghost" data-edit="${r.id}">수정</button>
+      </div>
+    `;
+    list.appendChild(el);
+  }
+  list.querySelectorAll("button[data-open]").forEach(btn=>btn.addEventListener("click", ()=>selectRecord(btn.dataset.open)));
+  list.querySelectorAll("button[data-edit]").forEach(btn=>btn.addEventListener("click", ()=>openEditor(btn.dataset.edit)));
+}
+
+/* ===== Calendar (ICS / Google link) ===== */
+function toICSDate(dt){
+  const d = new Date(dt);
+  const y = d.getFullYear();
+  const m = pad2(d.getMonth()+1);
+  const day = pad2(d.getDate());
+  const hh = pad2(d.getHours());
+  const mm = pad2(d.getMinutes());
+  return `${y}${m}${day}T${hh}${mm}00`;
+}
+function escapeICS(s){
+  return String(s||"").replace(/\\/g,"\\\\").replace(/\n/g,"\\n").replace(/,/g,"\\,").replace(/;/g,"\\;");
+}
+function toGCalDate(d){
+  const z = new Date(d.getTime());
+  const y = z.getUTCFullYear();
+  const m = pad2(z.getUTCMonth()+1);
+  const day = pad2(z.getUTCDate());
+  const hh = pad2(z.getUTCHours());
+  const mm = pad2(z.getUTCMinutes());
+  const ss = pad2(z.getUTCSeconds());
+  return `${y}${m}${day}T${hh}${mm}${ss}Z`;
+}
+function makeICS(r){
+  const uidv = r.id || uid();
+  const now = new Date();
+  const dtstamp = toICSDate(now);
+  const start = r.startISO ? toICSDate(r.startISO) : dtstamp;
+  let end = start;
+  if(r.startISO && r.hours){
+    const s = new Date(r.startISO);
+    const e = new Date(s.getTime() + Number(r.hours)*60*60*1000);
+    end = toICSDate(e);
+  }
+  const summary = `[UIHOME] ${servicesLabel(r)} - ${r.name||""}`.trim();
+  const location = (r.address||"").replace(/\n/g," ");
+  const desc = [
+    `이름: ${r.name||""}`,
+    `전화: ${r.phone||""}`,
+    `루트: ${r.route||""}`,
+    `서비스: ${servicesLabel(r)}`,
+    `예상시간: ${r.hours||""}`,
+    `예약금: ${r.deposit||""}`,
+    `잔금: ${r.balance||""}`,
+    `총비용: ${r.totalCost||""}`,
+    `추가비용: ${r.extraCost||""}`,
+    `총매출: ${revenueOf(r)||""}`,
+    `추가내용: ${r.extraNote||""}`,
+    `청소이유: ${r.reason||""}`,
+    `메모: ${(r.note||"").replace(/\n/g," / ")}`
+  ].join("\\n");
+
+  return [
+    "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//UIHOME//CRM v1.6.1//KO","CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    `UID:${uidv}`,
+    `DTSTAMP:${dtstamp}`,
+    `DTSTART:${start}`,
+    `DTEND:${end}`,
+    `SUMMARY:${escapeICS(summary)}`,
+    `LOCATION:${escapeICS(location)}`,
+    `DESCRIPTION:${escapeICS(desc)}`,
+    "END:VEVENT","END:VCALENDAR"
+  ].join("\r\n");
+}
+function makeGoogleCalendarLink(r){
+  const text = `[UIHOME] ${servicesLabel(r)} - ${r.name||""}`.trim();
+  const start = r.startISO ? new Date(r.startISO) : null;
+  let end = null;
+  if(start) end = new Date(start.getTime() + (r.hours ? Number(r.hours) : 1)*60*60*1000);
+  const dates = (start && end) ? `${toGCalDate(start)}/${toGCalDate(end)}` : "";
+  const details = [
+    `전화: ${r.phone||""}`,
+    `루트: ${r.route||""}`,
+    `서비스: ${servicesLabel(r)}`,
+    `예약금: ${r.deposit||""}`,
+    `잔금: ${r.balance||""}`,
+    `총비용: ${r.totalCost||""}`,
+    `추가비용: ${r.extraCost||""}`,
+    `총매출: ${revenueOf(r)||""}`,
+    `추가내용: ${r.extraNote||""}`,
+    `청소이유: ${r.reason||""}`,
+    `메모: ${(r.note||"").replace(/\n/g," / ")}`
+  ].join("\n");
+  const location = r.address||"";
+  const params = new URLSearchParams({ action:"TEMPLATE", text, details, location });
+  if(dates) params.set("dates", dates);
+  return "https://calendar.google.com/calendar/render?" + params.toString();
+}
+
+/* ===== Detail ===== */
+async function selectRecord(id){
+  state.selectedId = id;
+  const r = await getRecord(id);
+  if(!r){ $("detail").innerHTML = `<div class="muted">데이터를 찾을 수 없어.</div>`; return; }
+
+  const imgs = await getImagesByRecId(id);
+  const before = imgs.filter(x=>x.kind==="before");
+  const after  = imgs.filter(x=>x.kind==="after");
+  const gcalLink = makeGoogleCalendarLink(r);
+
+  const keys = normalizeServices(r);
+  const svcChips = keys.length
+    ? keys.map(k=>`<span class="chip ${chipClassForKey(k)}">${escapeHTML(KEY2LABEL.get(k)||k)}</span>`).join(" ")
+    : `<span class="muted">—</span>`;
+
+  const rev = revenueOf(r);
+
+  $("detail").innerHTML = `
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+      <div>
+        <div style="font-size:18px;font-weight:900">${escapeHTML(r.name || "(이름 없음)")}</div>
+        <div class="small">${svcChips} ${r.route ? `· ${escapeHTML(r.route)}` : ""}</div>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="dEdit">수정</button>
+        <button class="danger" id="dDel">삭제</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="margin-top:10px"><div class="small">내용</div><div style="white-space:pre-wrap;line-height:1.55">${r.note ? escapeHTML(r.note) : `<span class="muted">—</span>`}</div></div>
+
+    <div class="divider"></div>
+    <div class="row">
+      <div><div class="small">전화</div><div>${r.phone ? escapeHTML(r.phone) : `<span class="muted">—</span>`}</div></div>
+      <div><div class="small">예약일시</div><div>${r.startISO ? escapeHTML(fmtDateTime(r.startISO)) : `<span class="muted">—</span>`}</div></div>
+    </div>
+
+    <div class="row">
+      <div><div class="small">주소</div><div>${r.address ? escapeHTML(r.address) : `<span class="muted">—</span>`}</div></div>
+      <div><div class="small">예상시간</div><div>${r.hours ? escapeHTML(r.hours + "시간") : `<span class="muted">—</span>`}</div></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="row">
+      <div><div class="small">총비용</div><div>${r.totalCost ? escapeHTML(fmtMoney(r.totalCost)) : `<span class="muted">—</span>`}</div></div>
+      <div><div class="small">추가비용</div><div>${r.extraCost ? escapeHTML(fmtMoney(r.extraCost)) : `<span class="muted">—</span>`}</div></div>
+    </div>
+
+    <div class="row">
+      <div><div class="small">총매출(총비용+추가비용)</div><div>${rev ? escapeHTML(fmtMoney(rev)) : `<span class="muted">—</span>`}</div></div>
+      <div><div class="small">추가내용</div><div>${r.extraNote ? escapeHTML(r.extraNote) : `<span class="muted">—</span>`}</div></div>
+    </div>
+
+    <div class="row" style="margin-top:6px">
+      <div><div class="small">예약금</div><div>${r.deposit ? escapeHTML(fmtMoney(r.deposit)) : `<span class="muted">—</span>`}</div></div>
+      <div><div class="small">잔금</div><div>${r.balance ? escapeHTML(fmtMoney(r.balance)) : `<span class="muted">—</span>`}</div></div>
+    </div>
+
+    <div style="margin-top:10px"><div class="small">청소 이유</div><div>${r.reason ? escapeHTML(r.reason) : `<span class="muted">—</span>`}</div></div>
+
+    <div class="divider"></div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="ghost" id="btnICS">캘린더 추가(ICS)</button>
+      <a class="chip blue" href="${escapeHTML(gcalLink)}" target="_blank" rel="noopener">Google Calendar로 추가</a>
+    </div>
+    <div class="small" style="margin-top:6px"><span class="warn">완전 동기화(자동 반영)</span>는 v2(서버+Google OAuth)에서 가능.</div>
+
+    <div class="divider"></div>
+
+    <div>
+      <b>청소 전 사진</b>
+      <div class="thumbs" id="beforeThumbs">${before.length? "" : `<div class="muted">—</div>`}</div>
+    </div>
+
+    <div style="margin-top:12px">
+      <b>청소 후 사진</b>
+      <div class="thumbs" id="afterThumbs">${after.length? "" : `<div class="muted">—</div>`}</div>
+    </div>
+  `;
+
+  $("dEdit").addEventListener("click", ()=>openEditor(id));
+  $("dDel").addEventListener("click", async ()=>{
+    if(!confirm("정말 삭제할까? (사진 포함)")) return;
+    await deleteRecord(id);
+    await refresh();
+    $("detail").innerHTML = `<div class="muted">삭제됨.</div>`;
+  });
+
+  $("btnICS").addEventListener("click", ()=>{
+    const ics = makeICS(r);
+    downloadText(`예약_${safeFile(r.name)}_${safeFile(servicesLabel(r))}.ics`, ics, "text/calendar;charset=utf-8");
+  });
+
+  const makeThumb = (img)=>{
+    const div = document.createElement("div");
+    div.className = "thumb";
+    const url = URL.createObjectURL(img.blob);
+    div.innerHTML = `<img alt="" src="${url}">`;
+    div.addEventListener("click", ()=>window.open(url, "_blank"));
+    return div;
+  };
+  const bWrap = $("beforeThumbs");
+  const aWrap = $("afterThumbs");
+  if(before.length){
+    bWrap.innerHTML = "";
+    for(const img of before) bWrap.appendChild(makeThumb(img));
+  }
+  if(after.length){
+    aWrap.innerHTML = "";
+    for(const img of after) aWrap.appendChild(makeThumb(img));
+  }
+}
+
+/* ===== Editor ===== */
+const dlg = $("dlg");
+let editingId = null;
+
+function renderServiceUI(selectedKeys){
+  const wrap = $("svcItems");
+  wrap.innerHTML = "";
+  for(const s of SERVICES){
+    const lab = document.createElement("label");
+    lab.className = "svcItem";
+    lab.innerHTML = `
+      <input type="checkbox" value="${s.key}" ${selectedKeys.includes(s.key) ? "checked" : ""} />
+      <div><div style="font-weight:900">${escapeHTML(s.label)}</div></div>
+    `;
+    wrap.appendChild(lab);
+  }
+}
+function getSelectedServicesFromUI(){
+  const checks = $("svcItems").querySelectorAll("input[type=checkbox]");
+  const arr = [];
+  checks.forEach(c=>{ if(c.checked) arr.push(c.value); });
+  return [...new Set(arr)];
+}
+
+function buildStartISOFromParts(){
+  const dateStr = $("fDate").value; // yyyy-mm-dd
+  if(!dateStr) return "";
+  const ampm = $("fAmPm").value; // AM/PM
+  const hour12 = Number($("fHour").value);
+  if(!isFinite(hour12) || hour12<1 || hour12>12) return "";
+  let hour24 = hour12 % 12;
+  if(ampm === "PM") hour24 += 12;
+  const [y,m,d] = dateStr.split("-").map(Number);
+  const dt = new Date(y, m-1, d, hour24, 0, 0);
+  if(isNaN(dt)) return "";
+  return dt.toISOString();
+}
+function setPartsFromStartISO(startISO){
+  if(!startISO){ $("fDate").value=""; $("fAmPm").value="AM"; $("fHour").value="9"; return; }
+  const dt = new Date(startISO);
+  if(isNaN(dt)){ $("fDate").value=""; return; }
+  const y=dt.getFullYear(), m=pad2(dt.getMonth()+1), d=pad2(dt.getDate());
+  $("fDate").value = `${y}-${m}-${d}`;
+  const h24 = dt.getHours();
+  const ampm = h24 >= 12 ? "PM" : "AM";
+  let h12 = h24 % 12; if(h12===0) h12=12;
+  $("fAmPm").value = ampm;
+  $("fHour").value = String(h12);
+}
+
+function resetEditor(){
+  editingId = null;
+  $("dlgTitle").textContent = "새 예약";
+  $("btnDelete").style.display = "none";
+  renderServiceUI(["SOFA"]);
+  $("fRoute").value = "";
+  $("fName").value = "";
+  $("fPhone").value = "";
+  $("fAddress").value = "";
+  $("fDate").value = "";
+  $("fAmPm").value = "AM";
+  $("fHour").value = "9";
+  $("fHours").value = "";
+  $("fReason").value = "";
+  $("fNote").value = "";
+  $("fDeposit").value = "";
+  $("fBalance").value = "";
+  $("fTotalCost").value = "";
+  $("fExtraCost").value = "";
+  $("fExtraNote").value = "";
+  $("fRevenue").value = "";
+  $("fBefore").value = "";
+  $("fAfter").value = "";
+}
+function syncRevenueField(){
+  const tot = parseMoneyInput($("fTotalCost").value) || 0;
+  const extra = parseMoneyInput($("fExtraCost").value) || 0;
+  const sum = tot + extra;
+  $("fRevenue").value = sum ? sum.toLocaleString("ko-KR") + "원" : "";
+}
+function autoCalcBalance(){
+  const dep = parseMoneyInput($("fDeposit").value);
+  const tot = parseMoneyInput($("fTotalCost").value);
+  if(dep===null || tot===null) { alert("총비용과 예약금을 먼저 입력해줘."); return; }
+  $("fBalance").value = String(Math.max(0, tot - dep));
+  syncRevenueField();
+}
+
+async function openEditor(id=null){
+  resetEditor();
+  if(id){
+    editingId = id;
+    $("dlgTitle").textContent = "예약 수정";
+    $("btnDelete").style.display = "inline-block";
+    const r = await getRecord(id);
+    if(r){
+      renderServiceUI(normalizeServices(r));
+      $("fRoute").value = r.route || "";
+      $("fName").value = r.name || "";
+      $("fPhone").value = r.phone || "";
+      $("fAddress").value = r.address || "";
+      setPartsFromStartISO(r.startISO || "");
+      $("fHours").value = r.hours ?? "";
+      $("fReason").value = r.reason || "";
+      $("fNote").value = r.note || "";
+      $("fDeposit").value = r.deposit ?? "";
+      $("fBalance").value = r.balance ?? "";
+      $("fTotalCost").value = r.totalCost ?? "";
+      $("fExtraCost").value = r.extraCost ?? "";
+      $("fExtraNote").value = r.extraNote || "";
+      syncRevenueField();
+    }
+  }else{
+    syncRevenueField();
+  }
+  dlg.showModal();
+}
+async function saveImagesFromInput(recId, kind, fileList){
+  if(!fileList || !fileList.length) return;
+  for(const file of fileList){
+    await putImage({ imgId: uid(), recId, kind, blob: file, name: file.name, type: file.type, size: file.size, createdAt: Date.now() });
+  }
+}
+async function saveEditor(){
+  const name = $("fName").value.trim();
+  if(!name){ alert("이름은 꼭 입력해줘."); return; }
+  const services = getSelectedServicesFromUI();
+  if(!services.length){ alert("서비스는 최소 1개는 선택해줘."); return; }
+
+  const startISO = buildStartISOFromParts();
+
+  let rec;
+  if(editingId){
+    rec = await getRecord(editingId);
+    if(!rec) rec = { id: editingId, createdAt: Date.now() };
+  }else{
+    rec = { id: uid(), createdAt: Date.now() };
+  }
+
+  rec.services = services;
+  rec.service  = services[0]; // legacy
+  rec.route   = $("fRoute").value.trim();
+  rec.name    = name;
+  rec.phone   = $("fPhone").value.trim();
+  rec.address = $("fAddress").value.trim();
+  rec.startISO= startISO;
+  rec.hours   = $("fHours").value ? Number($("fHours").value) : null;
+  rec.reason  = $("fReason").value.trim();
+  rec.note    = $("fNote").value.trim();
+  rec.deposit   = parseMoneyInput($("fDeposit").value);
+  rec.balance   = parseMoneyInput($("fBalance").value);
+  rec.totalCost = parseMoneyInput($("fTotalCost").value);
+  rec.extraCost = parseMoneyInput($("fExtraCost").value);
+  rec.extraNote = $("fExtraNote").value.trim();
+  rec.updatedAt = Date.now();
+
+  await putRecord(rec);
+  await saveImagesFromInput(rec.id, "before", $("fBefore").files);
+  await saveImagesFromInput(rec.id, "after", $("fAfter").files);
+
+  dlg.close();
+  await refresh();
+  await selectRecord(rec.id);
+  await syncAutoAfterSave();
+}
+async function deleteEditing(){
+  if(!editingId) return;
+  if(!confirm("정말 삭제할까? (사진 포함)")) return;
+  await deleteRecord(editingId);
+  dlg.close();
+  await refresh();
+  $("detail").innerHTML = `<div class="muted">삭제됨.</div>`;
+}
+
+/* ===== Export / Backup / Restore ===== */
+function toCSV(records){
+  const headers = ["id","서비스(복수)","루트","이름","전화번호","주소","예약일시","예상시간(시간)","예약금(원)","잔금(원)","총비용(원)","추가비용(원)","총매출(원)","추가내용","청소이유","내용","생성일","수정일"];
+  const rows = [headers.join(",")];
+  for(const r of records){
+    const svcs = normalizeServices(r).map(k=>KEY2LABEL.get(k)||k).join("|");
+    const rev = revenueOf(r);
+    const row = [
+      r.id, svcs, r.route||"", r.name||"", r.phone||"", r.address||"",
+      r.startISO ? fmtDateTime(r.startISO) : "", r.hours ?? "",
+      r.deposit ?? "", r.balance ?? "", r.totalCost ?? "",
+      r.extraCost ?? "", rev ? rev : "",
+      r.extraNote || "",
+      r.reason||"", r.note||"",
+      r.createdAt ? new Date(r.createdAt).toLocaleString("ko-KR") : "",
+      r.updatedAt ? new Date(r.updatedAt).toLocaleString("ko-KR") : ""
+    ].map(v => `"${String(v).replace(/"/g,'""')}"`);
+    rows.push(row.join(","));
+  }
+  return rows.join("\r\n");
+}
+function blobToBase64(blob){
+  return new Promise((resolve,reject)=>{
+    const fr = new FileReader();
+    fr.onload = ()=>resolve(String(fr.result).split(",")[1] || "");
+    fr.onerror = ()=>reject(fr.error);
+    fr.readAsDataURL(blob);
+  });
+}
+function base64ToBlob(b64, type){
+  const bytes = atob(b64);
+  const arr = new Uint8Array(bytes.length);
+  for(let i=0;i<bytes.length;i++) arr[i] = bytes.charCodeAt(i);
+  return new Blob([arr], {type: type || "application/octet-stream"});
+}
+async function makeBackupPayload(){
+  const records = await getAllRecords();
+  const images = await new Promise((resolve,reject)=>{
+    const t = tx(["images"], "readonly");
+    const req = t.objectStore("images").getAll();
+    req.onsuccess = ()=>resolve(req.result||[]);
+    req.onerror = ()=>reject(req.error);
+  });
+
+  const imgPacked = [];
+  for(const img of images){
+    const b64 = await blobToBase64(img.blob);
+    imgPacked.push({ imgId: img.imgId, recId: img.recId, kind: img.kind, name: img.name, type: img.type, size: img.size, createdAt: img.createdAt, b64 });
+  }
+  return { version: "v1.6.1", exportedAt: Date.now(), records, images: imgPacked };
+}
+async function restoreFromPayload(payload){
+  if(!payload || !payload.records) throw new Error("복원 파일 형식이 이상해.");
+  await new Promise((resolve,reject)=>{
+    const t = tx(["records","images"], "readwrite");
+    t.objectStore("records").clear();
+    t.objectStore("images").clear();
+    t.oncomplete = ()=>resolve(true);
+    t.onerror = ()=>reject(t.error);
+  });
+  for(const r of payload.records) await putRecord(r);
+  if(payload.images && payload.images.length){
+    for(const i of payload.images){
+      const blob = base64ToBlob(i.b64, i.type);
+      await putImage({ imgId: i.imgId, recId: i.recId, kind: i.kind, blob, name: i.name, type: i.type, size: i.size, createdAt: i.createdAt });
+    }
+  }
+}
+
+/* ===== Bulk Import + Dedupe merge ===== */
+const dlgImport = $("dlgImport");
+let importRows = [];
+
+const COL_ALIASES = {
+  "서비스": ["서비스","서비스(복수)","service","services"],
+  "루트": ["루트","유입","경로","route"],
+  "이름": ["이름","고객명","name"],
+  "전화번호": ["전화번호","전화","연락처","phone"],
+  "주소": ["주소","address"],
+  "예약일시": ["예약일시","예약일","일시","datetime","start","startISO"],
+  "예상시간": ["예상시간","예상시간(시간)","시간","hours"],
+  "청소이유": ["청소이유","이유","reason"],
+  "예약금": ["예약금","예약금(원)","deposit"],
+  "잔금": ["잔금","잔금(원)","balance"],
+  "총비용": ["총비용","총비용(원)","total","totalCost"],
+  "추가비용": ["추가비용","추가비용(원)","extraCost","extra"],
+  "추가내용": ["추가내용","추가 메모","extraNote"],
+  "내용": ["내용","메모","note","상담내용"]
+};
+function normalizeHeader(h){ return String(h||"").trim(); }
+function findColumnKey(headers, standardKey){
+  const aliases = COL_ALIASES[standardKey] || [standardKey];
+  const lowerMap = new Map(headers.map(h=>[String(h).toLowerCase(), h]));
+  for(const a of aliases){
+    const hit = lowerMap.get(String(a).toLowerCase());
+    if(hit) return hit;
+  }
+  return null;
+}
+function parseServicesValue(v){
+  const s = String(v||"").trim();
+  if(!s) return [];
+  const parts = s.split(/[|,/·]+/).map(x=>x.trim()).filter(Boolean);
+  const out = [];
+  for(const p of parts){
+    if(LABEL2KEY.has(p)) out.push(LABEL2KEY.get(p));
+    else if(KEY2LABEL.has(p)) out.push(p);
+    else{
+      if(p.includes("소파")) out.push("SOFA");
+      else if(p.includes("침대")) out.push("BED");
+      else if(p.includes("카펫")||p.includes("러그")) out.push("CARPET");
+      else if(p.includes("기타")) out.push("ETC");
+    }
+  }
+  return [...new Set(out)];
+}
+function parseStartValue(v){
+  if(v === null || v === undefined) return "";
+  const s0 = String(v).trim();
+  if(!s0) return "";
+  const s = s0.replace(/\s+/g," ").replace(/\./g,"-").replace(/\//g,"-");
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})\s*(오전|오후)\s*(\d{1,2})\s*시$/);
+  if(m){
+    const y=+m[1], mo=+m[2]-1, d=+m[3], ampm=m[4], h12=+m[5];
+    let h24 = h12 % 12; if(ampm==="오후") h24 += 12;
+    const dt = new Date(y,mo,d,h24,0,0);
+    return isNaN(dt) ? "" : dt.toISOString();
+  }
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);
+  if(m){
+    const y=+m[1], mo=+m[2]-1, d=+m[3], hh=+m[4], mm=+m[5];
+    const dt = new Date(y,mo,d,hh,mm,0);
+    return isNaN(dt) ? "" : dt.toISOString();
+  }
+  const dt = new Date(s);
+  return isNaN(dt) ? "" : dt.toISOString();
+}
+function parseCSV(text){
+  const rows = [];
+  let i=0, field="", row=[], inQuotes=false;
+  const pushField = ()=>{ row.push(field); field=""; };
+  const pushRow = ()=>{ rows.push(row); row=[]; };
+  while(i < text.length){
+    const c = text[i];
+    if(inQuotes){
+      if(c === '"'){
+        if(text[i+1] === '"'){ field+='"'; i+=2; continue; }
+        inQuotes = false; i++; continue;
+      }else{ field += c; i++; continue; }
+    }else{
+      if(c === '"'){ inQuotes=true; i++; continue; }
+      if(c === ','){ pushField(); i++; continue; }
+      if(c === '\r'){ i++; continue; }
+      if(c === '\n'){ pushField(); pushRow(); i++; continue; }
+      field += c; i++; continue;
+    }
+  }
+  pushField(); pushRow();
+  if(rows.length && rows[rows.length-1].every(x=>String(x||"").trim()==="")) rows.pop();
+  return rows;
+}
+async function readCSV(file){
+  const text = await file.text();
+  const arr = parseCSV(text);
+  if(arr.length < 2) return [];
+  const headers = arr[0].map(h=>String(h||"").trim());
+  const data = [];
+  for(let r=1;r<arr.length;r++){
+    const obj = {};
+    for(let c=0;c<headers.length;c++){
+      obj[headers[c] || `col${c+1}`] = arr[r][c] ?? "";
+    }
+    data.push(obj);
+  }
+  return data;
+}
+async function ensureXLSXLoaded(){
+  if(window.XLSX) return true;
+  const url = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+  return new Promise((resolve)=>{
+    const s = document.createElement("script");
+    s.src = url;
+    s.onload = ()=>resolve(!!window.XLSX);
+    s.onerror = ()=>resolve(false);
+    document.head.appendChild(s);
+  });
+}
+async function readXLSX(file){
+  const ok = await ensureXLSXLoaded();
+  if(!ok) throw new Error("엑셀(xlsx) 파서를 불러오지 못했어. 오프라인이면 CSV로 저장해서 가져와줘.");
+  const buf = await file.arrayBuffer();
+  const wb = XLSX.read(buf, {type:"array"});
+  const sheetName = wb.SheetNames[0];
+  const ws = wb.Sheets[sheetName];
+  const json = XLSX.utils.sheet_to_json(ws, {defval:"", raw:false});
+  return json;
+}
+function renderImportPreview(){
+  const headEl = $("prevHead");
+  const bodyEl = $("prevBody");
+  headEl.innerHTML = "";
+  bodyEl.innerHTML = "";
+  if(!importRows.length){
+    $("importStatus").textContent = "파일을 선택하면 미리보기가 뜬다.";
+    $("btnDoImport").disabled = true;
+    return;
+  }
+  const headers = Object.keys(importRows[0] || {});
+  for(const h of headers){
+    const th = document.createElement("th");
+    th.textContent = h;
+    headEl.appendChild(th);
+  }
+  const sample = importRows.slice(0, 20);
+  for(const r of sample){
+    const tr = document.createElement("tr");
+    for(const h of headers){
+      const td = document.createElement("td");
+      td.textContent = (r[h] ?? "").toString();
+      tr.appendChild(td);
+    }
+    bodyEl.appendChild(tr);
+  }
+  $("importStatus").textContent = `미리보기 완료: 총 ${importRows.length}행 (상위 20행 표시).`;
+  $("btnDoImport").disabled = false;
+}
+function resetImport(){
+  importRows = [];
+  $("fileImport").value = "";
+  renderImportPreview();
+}
+function buildIncomingRecords(rows){
+  if(!rows.length) return { records: [], warnings: ["가져올 행이 없어."] };
+  const headers = Object.keys(rows[0] || {}).map(normalizeHeader);
+
+  const colService = findColumnKey(headers, "서비스");
+  const colRoute   = findColumnKey(headers, "루트");
+  const colName    = findColumnKey(headers, "이름");
+  const colPhone   = findColumnKey(headers, "전화번호");
+  const colAddress = findColumnKey(headers, "주소");
+  const colStart   = findColumnKey(headers, "예약일시");
+  const colHours   = findColumnKey(headers, "예상시간");
+  const colReason  = findColumnKey(headers, "청소이유");
+  const colDep     = findColumnKey(headers, "예약금");
+  const colBal     = findColumnKey(headers, "잔금");
+  const colTot     = findColumnKey(headers, "총비용");
+  const colExtra   = findColumnKey(headers, "추가비용");
+  const colExtraN  = findColumnKey(headers, "추가내용");
+  const colNote    = findColumnKey(headers, "내용");
+
+  const warnings = [];
+  if(!colName) warnings.push("헤더에 '이름' 컬럼이 없어 보여. (예: 이름/고객명)");
+
+  const out = [];
+  let skipped = 0;
+
+  for(const row of rows){
+    const name = (row[colName] ?? row["이름"] ?? row["고객명"] ?? "").toString().trim();
+    if(!name){ skipped++; continue; }
+
+    const services = parseServicesValue(colService ? row[colService] : row["서비스"]);
+    const svcs = services.length ? services : ["SOFA"];
+
+    const phone = colPhone ? String(row[colPhone] ?? "").trim() : "";
+    const startISO = colStart ? parseStartValue(row[colStart]) : "";
+
+    const hoursRaw = colHours ? row[colHours] : "";
+    const hours = String(hoursRaw).trim() !== "" ? Number(hoursRaw) : null;
+
+    out.push({
+      services: svcs,
+      service: svcs[0],
+      route: colRoute ? String(row[colRoute] ?? "").trim() : "",
+      name,
+      phone,
+      address: colAddress ? String(row[colAddress] ?? "").trim() : "",
+      startISO,
+      hours: (hours!==null && isFinite(hours)) ? hours : null,
+      reason: colReason ? String(row[colReason] ?? "").trim() : "",
+      note: colNote ? String(row[colNote] ?? "").trim() : "",
+      deposit: colDep ? parseMoneyInput(row[colDep]) : null,
+      balance: colBal ? parseMoneyInput(row[colBal]) : null,
+      totalCost: colTot ? parseMoneyInput(row[colTot]) : null,
+      extraCost: colExtra ? parseMoneyInput(row[colExtra]) : null,
+      extraNote: colExtraN ? String(row[colExtraN] ?? "").trim() : ""
+    });
+  }
+
+  if(skipped) warnings.push(`이름이 비어있는 ${skipped}행은 건너뛰었어.`);
+  return { records: out, warnings };
+}
+function mergeRecord(existing, incoming){
+  const out = { ...existing };
+  const isEmpty = (v)=> (v===null || v===undefined || String(v).trim()==="");
+
+  if(incoming.services && incoming.services.length){
+    out.services = incoming.services;
+    out.service = incoming.services[0];
+  }
+  if(!isEmpty(incoming.route)) out.route = incoming.route;
+  if(!isEmpty(incoming.name)) out.name = incoming.name;
+  if(!isEmpty(incoming.phone)) out.phone = incoming.phone;
+  if(!isEmpty(incoming.address)) out.address = incoming.address;
+  if(!isEmpty(incoming.startISO)) out.startISO = incoming.startISO;
+  if(incoming.hours !== null && incoming.hours !== undefined && incoming.hours !== "") out.hours = incoming.hours;
+  if(!isEmpty(incoming.reason)) out.reason = incoming.reason;
+  if(!isEmpty(incoming.note)) out.note = incoming.note;
+
+  if(incoming.deposit !== null && incoming.deposit !== undefined && incoming.deposit !== "") out.deposit = incoming.deposit;
+  if(incoming.balance !== null && incoming.balance !== undefined && incoming.balance !== "") out.balance = incoming.balance;
+  if(incoming.totalCost !== null && incoming.totalCost !== undefined && incoming.totalCost !== "") out.totalCost = incoming.totalCost;
+
+  if(incoming.extraCost !== null && incoming.extraCost !== undefined && incoming.extraCost !== "") out.extraCost = incoming.extraCost;
+  if(!isEmpty(incoming.extraNote)) out.extraNote = incoming.extraNote;
+
+  out.updatedAt = Date.now();
+  return out;
+}
+function keyPhoneStart(phone, startISO){
+  const p = normalizePhone(phone);
+  const s = String(startISO||"");
+  if(!p || !s) return "";
+  return p + "|" + s;
+}
+async function doImport(){
+  const { records: incoming, warnings } = buildIncomingRecords(importRows);
+  if(!incoming.length){
+    alert("가져올 데이터가 없어. (이름이 비어있으면 건너뛰어)");
+    return;
+  }
+
+  const existingAll = await getAllRecords();
+  const map = new Map();
+  for(const r of existingAll){
+    const k = keyPhoneStart(r.phone, r.startISO);
+    if(k) map.set(k, r);
+  }
+
+  let inserts = 0, updates = 0, noKey = 0;
+  const toSave = [];
+  for(const inc of incoming){
+    const k = keyPhoneStart(inc.phone, inc.startISO);
+    if(k && map.has(k)){
+      const ex = map.get(k);
+      const merged = mergeRecord(ex, inc);
+      toSave.push(merged);
+      updates++;
+    }else{
+      const rec = {
+        id: uid(),
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        services: inc.services && inc.services.length ? inc.services : ["SOFA"],
+        service: (inc.services && inc.services.length ? inc.services[0] : "SOFA"),
+        route: inc.route || "",
+        name: inc.name || "",
+        phone: inc.phone || "",
+        address: inc.address || "",
+        startISO: inc.startISO || "",
+        hours: inc.hours ?? null,
+        reason: inc.reason || "",
+        note: inc.note || "",
+        deposit: inc.deposit ?? null,
+        balance: inc.balance ?? null,
+        totalCost: inc.totalCost ?? null,
+        extraCost: inc.extraCost ?? null,
+        extraNote: inc.extraNote || ""
+      };
+      toSave.push(rec);
+      inserts++;
+      if(!k) noKey++;
+    }
+  }
+
+  const msg = `저장 예정: 신규 ${inserts}건, 업데이트 ${updates}건.\n(중복 판정 키: 전화번호+예약일시)\n\n저장할까?`;
+  if(!confirm(msg)) return;
+
+  for(const r of toSave) await putRecord(r);
+
+  await refresh();
+  dlgImport.close();
+  resetImport();
+
+  let done = `가져오기 완료!\n- 신규: ${inserts}건\n- 업데이트: ${updates}건`;
+  if(noKey) done += `\n- (전화/예약일시 부족으로 중복 체크 불가): ${noKey}건`;
+  if(warnings.length) done += "\n\n참고:\n- " + warnings.join("\n- ");
+  alert(done);
+}
+function downloadTemplate(){
+  const header = [
+    "서비스(복수)","루트","이름","전화번호","주소","예약일시","예상시간(시간)",
+    "예약금(원)","잔금(원)","총비용(원)","추가비용(원)","추가내용","청소이유","내용"
+  ].join(",");
+  const sample1 = [
+    "소파청소|침대청소","네이버플레이스","홍길동","010-1234-5678","고양시 일산동구 ...","2025-12-17 오후 2시","2",
+    "30000","","100000","20000","현장 추가 오염","반려동물","주차 가능 / 오염 부위: 좌측"
+  ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",");
+  const sample2 = [
+    "카펫/러그청소","인스타","김영희","010-9876-5432","파주시 ...","2025-12-18 오전 10시","1.5",
+    "","50000","50000","0","","이사","현관 러그 포함"
+  ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",");
+  const csv = header + "\r\n" + sample1 + "\r\n" + sample2 + "\r\n";
+  downloadText("uichome_import_template_v1_6_1.csv", "\uFEFF"+csv, "text/csv;charset=utf-8");
+}
+
+
+/* ===== Google Sheets Sync (via Apps Script Web App) ===== */
+const SYNC_KEY = "uichome_sync_settings_v1";
+function loadSyncSettings(){
+  try{
+    const s = JSON.parse(localStorage.getItem(SYNC_KEY) || "{}");
+    return {
+      url: s.url || "",
+      auto: s.auto || "on",
+      conflict: s.conflict || "newer",
+      lastPull: Number(s.lastPull || 0)
+    };
+  }catch(_){ return { url:"", auto:"on", conflict:"newer", lastPull:0 }; }
+}
+function saveSyncSettings(s){
+  localStorage.setItem(SYNC_KEY, JSON.stringify(s));
+}
+function setSyncStatus(msg){
+  const el = document.getElementById("syncStatus");
+  if(el) el.textContent = msg;
+}
+async function syncCall(url, method, payloadOrParams){
+  if(!url) throw new Error("동기화 URL이 비어 있어.");
+  if(method === "GET"){
+    const full = url + (url.includes("?") ? "&" : "?") + new URLSearchParams(payloadOrParams || {}).toString();
+    const res = await fetch(full, { method:"GET" });
+    const txt = await res.text();
+    try{ return JSON.parse(txt); }catch(_){ throw new Error("응답 JSON 파싱 실패"); }
+  }else{
+    // POST: 일부 환경(file://, Origin:null)에서 CORS/리다이렉트 때문에 'Failed to fetch'가 발생할 수 있어
+    // 1) 먼저 CORS 회피용 text/plain POST 시도
+    try{
+      const res = await fetch(url, {
+        method:"POST",
+        headers: { "Content-Type":"text/plain;charset=utf-8" },
+        body: JSON.stringify(payloadOrParams || {})
+      });
+      const txt = await res.text();
+      try{ return JSON.parse(txt); }catch(_){ throw new Error("응답 JSON 파싱 실패"); }
+    }catch(err){
+      // 2) fallback: no-cors로 전송(응답은 읽을 수 없음) → 이후 PULL로 결과 확인
+      console.warn("POST failed, fallback to no-cors:", err);
+      await fetch(url, {
+        method:"POST",
+        mode:"no-cors",
+        body: JSON.stringify(payloadOrParams || {})
+      });
+      return { ok:true, opaque:true };
+    }
+  }
+}
+function conflictPick(localRec, remoteRec, policy){
+  if(policy === "remote") return remoteRec;
+  if(policy === "local") return localRec;
+  // newer
+  const lu = Number(localRec.updatedAt || 0);
+  const ru = Number(remoteRec.updatedAt || 0);
+  return (ru >= lu) ? remoteRec : localRec;
+}
+
+async function syncTest(){
+  const s = loadSyncSettings();
+  if(!s.url){ setSyncStatus("URL 없음"); alert("동기화 설정에서 Web App URL을 먼저 넣어줘."); return; }
+  setSyncStatus("연결 테스트 중...");
+  const r = await syncCall(s.url, "GET", { action:"ping" });
+  if(r && r.ok){
+    setSyncStatus(`연결 OK (ts=${r.ts})`);
+    alert("연결 성공!");
+  }else{
+    setSyncStatus("연결 실패");
+    alert("연결 실패: " + (r?.error || "unknown"));
+  }
+}
+
+async function syncPull(forceAll=false){
+  const s = loadSyncSettings();
+  if(!s.url){ alert("동기화 URL이 없어. 설정부터 해줘."); return; }
+  setSyncStatus("PULL 중...");
+  const since = forceAll ? 0 : Number(s.lastPull || 0);
+  const r = await syncCall(s.url, "GET", { action:"pull", since: String(since) });
+  if(!r || !r.ok) throw new Error(r?.error || "pull failed");
+
+  const incoming = Array.isArray(r.records) ? r.records : [];
+  if(!incoming.length){
+    setSyncStatus("PULL 완료 (변경 없음)");
+    // update lastPull anyway
+    s.lastPull = Date.now();
+    saveSyncSettings(s);
+    return { pulled:0, merged:0 };
+  }
+
+  // Merge by id with conflict policy
+  let merged = 0;
+  for(const rem of incoming){
+    if(!rem || !rem.id) continue;
+    const loc = await getRecord(rem.id);
+    if(!loc){
+      const rec = { ...rem };
+      rec.service = (Array.isArray(rec.services) && rec.services.length) ? rec.services[0] : (rec.service || "SOFA");
+      rec.createdAt = Number(rec.createdAt || Date.now());
+      rec.updatedAt = Number(rec.updatedAt || Date.now());
+      await putRecord(rec);
+      merged++;
+    }else{
+      const picked = conflictPick(loc, rem, s.conflict);
+      if(picked === loc){
+        // keep local
+        continue;
+      }
+      const rec = { ...loc, ...rem };
+      // If Drive URLs exist, keep base64 empty to save localStorage
+      if(rec.beforeUrl) rec.beforeDataUrl = '';
+      if(rec.afterUrl) rec.afterDataUrl = '';
+      rec.service = (Array.isArray(rec.services) && rec.services.length) ? rec.services[0] : (rec.service || "SOFA");
+      await putRecord(rec);
+      merged++;
+    }
+  }
+
+  s.lastPull = Date.now();
+  saveSyncSettings(s);
+
+  await refresh();
+  setSyncStatus(`PULL 완료 (${incoming.length}건 수신 / ${merged}건 반영)`);
+  return { pulled: incoming.length, merged };
+}
+
+async function syncPush(){
+  const s = loadSyncSettings();
+  if(!s.url){ alert("동기화 URL이 없어. 설정부터 해줘."); return; }
+  setSyncStatus("PUSH 준비 중...");
+  const all = await getAllRecords();
+
+  // Strip images (they are stored locally)
+  const records = all.map(r=>({
+    id: r.id,
+    services: normalizeServices(r),
+    route: r.route || "",
+    name: r.name || "",
+    phone: r.phone || "",
+    address: r.address || "",
+    startISO: r.startISO || "",
+    hours: r.hours ?? null,
+    deposit: r.deposit ?? null,
+    balance: r.balance ?? null,
+    totalCost: r.totalCost ?? null,
+    extraCost: r.extraCost ?? null,
+    extraNote: r.extraNote || "",
+    reason: r.reason || "",
+    note: r.note || "",
+    // Photos (Drive link sync)
+    beforeUrl: r.beforeUrl || "",
+    afterUrl: r.afterUrl || "",
+    beforeFileId: r.beforeFileId || "",
+    afterFileId: r.afterFileId || "",
+    // Only send base64 if we don't have Drive URL yet (to keep payload smaller)
+    beforeDataUrl: (!r.beforeUrl && r.beforeDataUrl) ? r.beforeDataUrl : "",
+    afterDataUrl: (!r.afterUrl && r.afterDataUrl) ? r.afterDataUrl : "",
+    createdAt: r.createdAt || Date.now(),
+    updatedAt: r.updatedAt || Date.now()
+  }));
+
+  setSyncStatus("PUSH 중...");
+  const r = await syncCall(s.url, "POST", { action:"push", records });
+  if(!r || !r.ok) throw new Error(r?.error || "push failed");
+  if(r.opaque){
+    setSyncStatus('PUSH 전송됨(응답 차단). 2~5초 후 PULL로 확인 중...');
+    try{ await new Promise(res=>setTimeout(res, 2500)); await syncPull(true); }catch(_){ }
+    alert('PUSH는 전송됐지만(브라우저 보안/CORS로) 응답을 읽지 못했어.\n시트에 데이터가 들어갔는지 확인해줘. 필요하면 HTML을 http://localhost 로 열면(아래 안내) 정상 응답도 읽을 수 있어.');
+    return { ok:true, opaque:true };
+  }
+  setSyncStatus(`PUSH 완료 (신규 ${r.inserted||0} / 업데이트 ${r.updated||0} / 스킵 ${r.skipped||0})`);
+  alert(`PUSH 완료!\n- 신규: ${r.inserted||0}\n- 업데이트: ${r.updated||0}\n- 스킵: ${r.skipped||0}` + (r.photoUploaded?`\n- 사진 업로드: ${r.photoUploaded}`:''));
+  // pull back to get Drive URLs if photos were uploaded
+  if(r.photoUploaded){ try{ await syncPull(true); }catch(_){ } }
+  return r;
+}
+
+async function syncAutoAfterSave(){
+  const s = loadSyncSettings();
+  if(s.auto !== "on") return;
+  // light: push everything (simple & robust)
+  try{ await syncPush(); }catch(err){ console.warn(err); setSyncStatus("자동 PUSH 실패(수동으로 가능)"); }
+}
+
+
+/* ===== Init / Wire ===== */
+async function refresh(){
+  state.records = await getAllRecords();
+  renderKPIs(state.records);
+  renderList();
+}
+function initHourOptions(){
+  const sel = $("fHour");
+  sel.innerHTML = "";
+  for(let h=1; h<=12; h++){
+    const opt = document.createElement("option");
+    opt.value = String(h);
+    opt.textContent = `${h}시`;
+    sel.appendChild(opt);
+  }
+  sel.value = "9";
+}
+function wire(){
+  $("btnNew").addEventListener("click", ()=>openEditor());
+  $("btnClose").addEventListener("click", ()=>dlg.close());
+  $("btnCancel").addEventListener("click", ()=>dlg.close());
+  $("btnSave").addEventListener("click", saveEditor);
+  $("btnDelete").addEventListener("click", deleteEditing);
+  $("btnAutoBalance").addEventListener("click", autoCalcBalance);
+
+  $("fTotalCost").addEventListener("input", syncRevenueField);
+  $("fExtraCost").addEventListener("input", syncRevenueField);
+
+  $("q").addEventListener("input", renderList);
+  $("filterService").addEventListener("change", renderList);
+  $("sortBy").addEventListener("change", renderList);
+
+  $("btnCSV").addEventListener("click", ()=>{
+    const filtered = applyFilters(state.records);
+    const csv = toCSV(filtered);
+    downloadText("uichome_crm_v1_6_1.csv", "\uFEFF"+csv, "text/csv;charset=utf-8");
+  });
+
+  $("btnBackup").addEventListener("click", async ()=>{
+    const payload = await makeBackupPayload();
+    downloadText(`uichome_backup_v1_6_1_${Date.now()}.json`, JSON.stringify(payload), "application/json;charset=utf-8");
+  });
+
+  $("btnRestore").addEventListener("click", ()=>$("fileRestore").click());
+  $("fileRestore").addEventListener("change", async (e)=>{
+    const f = e.target.files?.[0];
+    if(!f) return;
+    try{
+      const payload = JSON.parse(await f.text());
+      await restoreFromPayload(payload);
+      await refresh();
+      alert("복원 완료!");
+    }catch(err){
+      console.error(err);
+      alert("복원 실패: " + (err?.message || err));
+    }finally{
+      $("fileRestore").value = "";
+    }
+  });
+
+  // Import modal
+  $("btnImport").addEventListener("click", ()=>{
+    resetImport();
+    dlgImport.showModal();
+  });
+  $("btnImportClose").addEventListener("click", ()=>dlgImport.close());
+  $("btnClearPreview").addEventListener("click", resetImport);
+  $("btnDoImport").addEventListener("click", doImport);
+  $("btnDownloadTemplate").addEventListener("click", downloadTemplate);
+
+  $("fileImport").addEventListener("change", async (e)=>{
+    const f = e.target.files?.[0];
+    if(!f) return;
+    $("importStatus").textContent = "파일 읽는 중...";
+    try{
+      const ext = (f.name.split(".").pop() || "").toLowerCase();
+      if(ext === "xlsx"){
+        importRows = await readXLSX(f);
+      }else{
+        importRows = await readCSV(f);
+      }
+      renderImportPreview();
+    }catch(err){
+      console.error(err);
+      importRows = [];
+      renderImportPreview();
+      alert("가져오기 준비 실패: " + (err?.message || err));
+      $("importStatus").textContent = "실패. CSV로 저장해서 다시 시도해줘.";
+    }
+  });
+
+
+  // Sync
+  const dlgSync = document.getElementById("dlgSync");
+  const loadToUI = ()=>{
+    const s = loadSyncSettings();
+    document.getElementById("syncUrl").value = s.url || "";
+    document.getElementById("syncAuto").value = s.auto || "on";
+    document.getElementById("syncConflict").value = s.conflict || "newer";
+    setSyncStatus(s.url ? "설정됨 (연결 테스트 권장)" : "설정 전");
+  };
+  document.getElementById("btnSyncSettings").addEventListener("click", ()=>{
+    loadToUI();
+    dlgSync.showModal();
+  });
+  document.getElementById("btnSyncClose").addEventListener("click", ()=>dlgSync.close());
+  document.getElementById("btnSyncSave").addEventListener("click", ()=>{
+    const cur = loadSyncSettings();
+    cur.url = document.getElementById("syncUrl").value.trim();
+    cur.auto = document.getElementById("syncAuto").value;
+    cur.conflict = document.getElementById("syncConflict").value;
+    saveSyncSettings(cur);
+    setSyncStatus(cur.url ? "설정 저장됨" : "URL 없음");
+    alert("저장했어!");
+    dlgSync.close();
+  });
+  document.getElementById("btnSyncTest").addEventListener("click", async ()=>{
+    try{ await syncTest(); }catch(err){ alert("테스트 실패: " + (err?.message||err)); }
+  });
+  document.getElementById("btnSyncPull").addEventListener("click", async ()=>{
+    try{ await syncPull(false); }catch(err){ alert("PULL 실패: " + (err?.message||err)); }
+  });
+  document.getElementById("btnSyncPush").addEventListener("click", async ()=>{
+    try{ await syncPush(); }catch(err){ alert("PUSH 실패: " + (err?.message||err)); }
+  });
+  document.getElementById("btnSync").addEventListener("click", async ()=>{
+    const s = loadSyncSettings();
+    if(!s.url){
+      alert("동기화 설정이 필요해. 먼저 ‘동기화 설정’에서 Web App URL을 넣어줘.");
+      return;
+    }
+    try{
+      // Safe order: pull then push
+      await syncPull(false);
+      await syncPush();
+    }catch(err){
+      alert("동기화 실패: " + (err?.message||err));
+    }
+  });
+  document.getElementById("btnDownloadGAS").addEventListener("click", ()=>{
+    downloadText("UIHOME_CRM_Sync_AppsScript.gs", GAS_TEMPLATE, "text/plain;charset=utf-8");
+  });
+
+
+  // Service quick buttons
+  $("svcClear").addEventListener("click", ()=>{
+    $("svcItems").querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=false);
+  });
+  $("svcCommon").addEventListener("click", ()=>{
+    const set = new Set(["SOFA","BED"]);
+    $("svcItems").querySelectorAll("input[type=checkbox]").forEach(c=>{
+      if(set.has(c.value)) c.checked = true;
+    });
+  });
+}
+
+(async function init(){
+  await openDB();
+  initHourOptions();
+  renderServiceUI(["SOFA"]);
+  wire();
+  await refresh();
+
+  // If sync configured, show lightweight status (and optionally pull once)
+  const s = loadSyncSettings();
+  if(s.url){
+    try{
+      setSyncStatus("초기 PULL 중...");
+      await syncPull(false);
+    }catch(_){
+      // ignore; user can pull manually
+    }
+  }
+
+})();
+</script>
+</body>
+</html>
